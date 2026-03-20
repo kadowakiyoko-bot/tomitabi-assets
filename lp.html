@@ -1,0 +1,2644 @@
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&family=Noto+Serif+JP:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ===========================
+     CSS リセット & ベース
+  =========================== */
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  :root {
+    --primary-light: #e8f4f8;    /* 薄い水色 */
+    --primary-mid: #81d3d0;      /* ティール/ミント */
+    --primary-deep: #2a9d8f;     /* 深いティール */
+    --primary-accent: #1a7a6e;   /* ダークティール */
+    --gold: #c9a84c;
+    --gold-light: #e8d588;
+    --gold-dark: #a8883c;
+    --white: #ffffff;
+    --text-dark: #2a2a3a;
+    --text-mid: #4a4a5a;
+    --text-light: #7a7a8a;
+    --red-accent: #e74c3c;       /* 価格比較用 */
+    --bg-body: #f5fafa;          /* ボディ背景 */
+    --shadow-soft: 0 4px 24px rgba(42, 157, 143, 0.12);
+    --shadow-card: 0 8px 32px rgba(201, 168, 76, 0.15);
+    --radius-lg: 20px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 16px;
+    line-height: 1.8;
+    color: var(--text-dark);
+    background: var(--bg-body);
+    overflow-x: hidden;
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  /* ===========================
+     光の粒子アニメーション
+  =========================== */
+  .particle-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0;
+    animation: particle-float linear infinite;
+  }
+
+  .particle.gold {
+    background: radial-gradient(circle, rgba(232, 213, 136, 0.9), rgba(201, 168, 76, 0.4));
+    box-shadow: 0 0 6px rgba(201, 168, 76, 0.5);
+  }
+
+  .particle.teal {
+    background: radial-gradient(circle, rgba(129, 211, 208, 0.9), rgba(42, 157, 143, 0.4));
+    box-shadow: 0 0 6px rgba(42, 157, 143, 0.5);
+  }
+
+  .particle:nth-child(1) { left: 10%; width: 8px;  height: 8px;  animation-duration: 12s; animation-delay: 0s;   }
+  .particle:nth-child(2) { left: 25%; width: 6px;  height: 6px;  animation-duration: 16s; animation-delay: 2s;   }
+  .particle:nth-child(3) { left: 45%; width: 10px; height: 10px; animation-duration: 14s; animation-delay: 5s;   }
+  .particle:nth-child(4) { left: 62%; width: 7px;  height: 7px;  animation-duration: 18s; animation-delay: 1s;   }
+  .particle:nth-child(5) { left: 78%; width: 9px;  height: 9px;  animation-duration: 13s; animation-delay: 3.5s; }
+  .particle:nth-child(6) { left: 90%; width: 6px;  height: 6px;  animation-duration: 17s; animation-delay: 7s;   }
+
+  @keyframes particle-float {
+    0% {
+      transform: translateY(110vh) translateX(0px) scale(0.5);
+      opacity: 0;
+    }
+    10% {
+      opacity: 0.7;
+    }
+    50% {
+      transform: translateY(50vh) translateX(20px) scale(1);
+      opacity: 0.5;
+    }
+    90% {
+      opacity: 0.3;
+    }
+    100% {
+      transform: translateY(-60px) translateX(-20px) scale(0.8);
+      opacity: 0;
+    }
+  }
+
+  /* ===========================
+     共通ユーティリティ
+  =========================== */
+  .section-wrap {
+    position: relative;
+    z-index: 1;
+    padding: 80px 20px;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .section-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(1.4rem, 5vw, 2.2rem);
+    font-weight: 700;
+    color: var(--text-dark);
+    text-align: center;
+    line-height: 1.5;
+    margin-bottom: 40px;
+  }
+
+  .section-title .accent {
+    color: var(--primary-deep);
+  }
+
+  .section-title .gold {
+    color: var(--gold);
+  }
+
+  /* フェードインアニメーション */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ゴールドライン＋飛行機ディバイダー */
+  .divider {
+    text-align: center;
+    padding: 24px 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .divider::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 10%;
+    right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-light), var(--gold), var(--gold-light), transparent);
+  }
+
+  .divider::after {
+    content: '✈';
+    position: relative;
+    background: var(--bg-body);
+    padding: 0 16px;
+    color: var(--gold);
+    font-size: 1.2rem;
+  }
+
+  /* ===========================
+     CTAボタン共通
+  =========================== */
+  .cta-block {
+    text-align: center;
+    margin: 48px auto;
+    max-width: 560px;
+  }
+
+  .cta-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-items: center;
+  }
+
+  .cta-input {
+    width: 90%;
+    max-width: 460px;
+    padding: 16px 20px;
+    border: 2px solid var(--primary-mid);
+    border-radius: 50px;
+    font-size: 1rem;
+    font-family: 'Noto Sans JP', sans-serif;
+    color: var(--text-dark);
+    background: #fff;
+    outline: none;
+    transition: border-color 0.3s;
+  }
+
+  .cta-input:focus {
+    border-color: var(--primary-deep);
+  }
+
+  .cta-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 90%;
+    max-width: 460px;
+    padding: 20px 32px;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 50%, var(--gold) 100%);
+    background-size: 200% 200%;
+    color: #fff;
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(1rem, 3.5vw, 1.25rem);
+    font-weight: 700;
+    text-decoration: none;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 6px 24px rgba(201, 168, 76, 0.45),
+                0 2px 8px rgba(42, 157, 143, 0.2);
+    animation: btn-pulse 2.5s ease-in-out infinite;
+    transition: transform 0.2s, box-shadow 0.2s;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.25);
+    letter-spacing: 0.05em;
+  }
+
+  .cta-btn::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -60%;
+    width: 40%;
+    height: 200%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    transform: skewX(-20deg);
+    animation: btn-shine 3s ease-in-out infinite;
+  }
+
+  .cta-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 32px rgba(201, 168, 76, 0.6),
+                0 4px 12px rgba(42, 157, 143, 0.3);
+    animation: none;
+  }
+
+  @keyframes btn-pulse {
+    0%, 100% { box-shadow: 0 6px 24px rgba(201, 168, 76, 0.45), 0 2px 8px rgba(42, 157, 143, 0.2); }
+    50% { box-shadow: 0 6px 32px rgba(201, 168, 76, 0.7), 0 2px 12px rgba(42, 157, 143, 0.35); }
+  }
+
+  @keyframes btn-shine {
+    0% { left: -60%; }
+    100% { left: 130%; }
+  }
+
+  .cta-btn .icon {
+    font-size: 1.3em;
+  }
+
+  .cta-note {
+    font-size: 0.78rem;
+    color: var(--text-light);
+    margin-top: 8px;
+  }
+
+  /* ===========================
+     セクション1: ヒーロー（新構造）
+  =========================== */
+  #hero {
+    background: none;
+    padding: 0;
+  }
+
+  /* --- プレヘッダーバー --- */
+  .hero-prehead {
+    background: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--gold-dark));
+    color: #fff;
+    text-align: center;
+    padding: 10px 16px;
+    font-size: clamp(1.2rem, 4vw, 1.6rem);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+  }
+
+  .hero-fv-overlay {
+    width: 100%;
+    /* ※UTAGEアップロード後にURLを差し替えてください */
+    background: url('https://raw.githubusercontent.com/kadowakiyoko-bot/tomitabi-assets/main/hero-bg.jpg') center center / cover no-repeat;
+    padding: 48px 20px 32px;
+    text-align: center;
+    position: relative;
+  }
+  .hero-fv-overlay::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 80, 80, 0.35);
+  }
+  .hero-fv-overlay > * {
+    position: relative;
+    z-index: 1;
+  }
+  .hero-title-gold {
+    font-family: 'Noto Serif JP', 'Yu Mincho', '游明朝', serif;
+    font-size: 7rem;
+    font-weight: 900;
+    background: linear-gradient(180deg, #e8c547, #c9a84c, #f0d97a);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    filter: drop-shadow(0 3px 10px rgba(42, 157, 143, 0.7));
+    margin: 0 0 12px;
+    letter-spacing: 0.15em;
+  }
+  .hero-flight-text {
+    font-size: 2.2rem;
+    color: #fff;
+    text-shadow: 0 2px 8px rgba(42, 157, 143, 0.8);
+    margin: 0 0 20px;
+    letter-spacing: 0.05em;
+  }
+  .hero-main-text {
+    font-size: 2.7rem;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 2px 10px rgba(42, 157, 143, 0.8);
+    line-height: 1.7;
+    margin: 0 0 24px;
+  }
+  .hero-detail-text {
+    font-size: 1.5rem;
+    color: rgba(255,255,255,0.95);
+    text-shadow: 0 2px 6px rgba(42, 157, 143, 0.7);
+    line-height: 1.7;
+    margin: 0 0 28px;
+  }
+  .hero-badges {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 0 0 24px;
+  }
+  .hero-badge {
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.5);
+    border-radius: 50px;
+    padding: 10px 24px;
+    color: #fff;
+    font-size: 1.7rem;
+    backdrop-filter: blur(4px);
+  }
+  .hero-badge strong {
+    color: #f0d97a;
+    font-size: 2.2rem;
+  }
+  .hero-schedule {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .hero-schedule-label {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #f0d97a;
+    text-shadow: 0 2px 6px rgba(42, 157, 143, 0.7);
+  }
+  .hero-date-badge {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    background: linear-gradient(135deg, #e8c547, #c9a84c);
+    color: #fff;
+    font-size: 2.8rem;
+    font-weight: 800;
+    border-radius: 50%;
+    width: 120px;
+    height: 120px;
+    justify-content: center;
+    line-height: 1;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.2);
+  }
+  .hero-date-badge small {
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  /* --- ヘッドライン（FV画像下） --- */
+  .hero-headline-area {
+    background: linear-gradient(180deg, #0a3d5c 0%, #0d4f6e 100%);
+    padding: 36px 20px 28px;
+    text-align: center;
+    position: relative;
+  }
+
+  .hero-headline-area::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='30' cy='30' r='1' fill='rgba(255,255,255,0.06)'/%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+
+  .hero-sub-copy {
+    color: var(--gold-light);
+    font-size: clamp(0.8rem, 2.8vw, 1rem);
+    font-weight: 600;
+    margin-bottom: 12px;
+    letter-spacing: 0.08em;
+  }
+
+  .hero-main-copy {
+    font-family: 'Noto Serif JP', serif;
+    color: #fff;
+    font-size: clamp(1.35rem, 5.5vw, 2.2rem);
+    font-weight: 900;
+    line-height: 1.55;
+    margin-bottom: 16px;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+
+  .hero-main-copy .hero-em {
+    color: var(--gold-light);
+    position: relative;
+  }
+
+  .hero-main-copy .hero-em::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0; bottom: -2px;
+    height: 3px;
+    background: var(--gold);
+    border-radius: 2px;
+  }
+
+  .hero-desc {
+    color: rgba(255,255,255,0.85);
+    font-size: clamp(0.8rem, 2.5vw, 0.95rem);
+    line-height: 1.7;
+    max-width: 600px;
+    margin: 0 auto 20px;
+  }
+
+  /* --- 実績バッジ --- */
+  .hero-proof {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 0;
+  }
+
+  .hero-proof-item {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(201,168,76,0.4);
+    border-radius: 24px;
+    padding: 6px 16px;
+    color: #fff;
+    font-size: clamp(0.7rem, 2vw, 0.82rem);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .hero-proof-item .proof-num {
+    color: var(--gold-light);
+    font-weight: 800;
+    font-size: 1.1em;
+  }
+
+  .schedule-banner-wrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .schedule-banner-img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .hero-cta-area {
+    background: linear-gradient(180deg, #d4eef4 0%, #e8f4f8 100%);
+    padding: 48px 20px;
+  }
+
+  /* 注意事項ボックス */
+  .hero-notice {
+    max-width: 700px;
+    margin: 32px auto 0;
+    background: #fff;
+    border: 2px solid var(--primary-mid);
+    border-radius: 12px;
+    padding: 24px 28px;
+  }
+
+  .hero-notice-title {
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: #d32f2f;
+    margin-bottom: 12px;
+  }
+
+  .hero-notice ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .hero-notice li {
+    position: relative;
+    padding-left: 24px;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--text-mid);
+  }
+
+  .hero-notice li::before {
+    content: '⚠';
+    position: absolute;
+    left: 0;
+    color: #d32f2f;
+  }
+
+  /* ===========================
+     セクション2: ベネフィット
+  =========================== */
+  #benefit {
+    background: #ffffff;
+  }
+
+  .benefit-headline {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(1.3rem, 5vw, 2rem);
+    font-weight: 700;
+    color: var(--primary-deep);
+    text-align: center;
+    line-height: 1.55;
+    margin-bottom: 40px;
+  }
+
+  .benefit-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .benefit-item {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    background: rgba(255,255,255,0.9);
+    border-radius: var(--radius-md);
+    padding: 24px 20px;
+    box-shadow: var(--shadow-soft);
+    border: 1px solid rgba(42, 157, 143, 0.1);
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+
+  .benefit-item:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 36px rgba(42, 157, 143, 0.18);
+  }
+
+  .benefit-icon {
+    font-size: 1.8rem;
+    flex-shrink: 0;
+    line-height: 1;
+    margin-top: 2px;
+  }
+
+  .benefit-text {
+    font-size: clamp(0.9rem, 2.5vw, 1rem);
+    color: var(--text-dark);
+    line-height: 1.75;
+  }
+
+  .benefit-text strong {
+    color: var(--primary-deep);
+  }
+
+  /* ===========================
+     セクション3: オファー
+  =========================== */
+  #offer {
+    background: linear-gradient(180deg, #f0f9f8, #e8f4f8);
+  }
+
+  .offer-lead {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(1.1rem, 4vw, 1.6rem);
+    font-weight: 700;
+    text-align: center;
+    color: var(--text-dark);
+    line-height: 1.6;
+    margin-bottom: 32px;
+  }
+
+  .offer-lead .accent { color: var(--primary-deep); }
+  .offer-lead .gold { color: var(--gold-dark); }
+
+  .offer-box {
+    background: rgba(255,255,255,0.92);
+    border-radius: var(--radius-lg);
+    padding: 36px 28px;
+    margin-bottom: 32px;
+    box-shadow: var(--shadow-card);
+    border: 1px solid rgba(201,168,76,0.2);
+  }
+
+  .offer-box-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(1rem, 3.5vw, 1.3rem);
+    font-weight: 700;
+    color: var(--gold-dark);
+    margin-bottom: 20px;
+    text-align: center;
+  }
+
+  .offer-items {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .offer-items li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: clamp(0.9rem, 2.5vw, 1rem);
+    color: var(--text-dark);
+    padding: 12px 16px;
+    background: linear-gradient(90deg, rgba(42, 157, 143, 0.08), rgba(232, 244, 248, 0.5));
+    border-radius: var(--radius-sm);
+    border-left: 3px solid var(--primary-deep);
+  }
+
+  .offer-items li .item-icon {
+    color: var(--primary-deep);
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .offer-stat {
+    text-align: center;
+    padding: 32px;
+    background: linear-gradient(135deg, var(--primary-deep) 0%, var(--primary-accent) 100%);
+    border-radius: var(--radius-lg);
+    color: #fff;
+    margin: 32px 0;
+    box-shadow: 0 8px 32px rgba(42, 157, 143, 0.35);
+  }
+
+  .offer-stat-num {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(2.5rem, 10vw, 4.5rem);
+    font-weight: 700;
+    line-height: 1;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+
+  .offer-stat-label {
+    font-size: clamp(0.9rem, 3vw, 1.1rem);
+    opacity: 0.95;
+    margin-top: 8px;
+    letter-spacing: 0.05em;
+  }
+
+  /* ===========================
+     セクション4: 旅費比較（画像ベース）
+  =========================== */
+  #comparison {
+    background: #ffffff;
+  }
+
+  .comparison-images {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .comparison-img-item {
+    /* 各画像のラッパー */
+  }
+
+  .comparison-closing {
+    text-align: center;
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(1.2rem, 4vw, 1.8rem);
+    color: var(--primary-deep);
+    margin-top: 48px;
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+
+  /* ===========================
+     セクション5: お客様の声
+  =========================== */
+  #testimonials {
+    background: linear-gradient(180deg, #f0f9f8, #e8f4f8);
+  }
+
+  .testimonial-list {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .testimonial-card {
+    background: rgba(255,255,255,0.95);
+    border-radius: var(--radius-lg);
+    padding: 28px 24px;
+    box-shadow: var(--shadow-soft);
+    border: 1px solid rgba(42, 157, 143, 0.12);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .testimonial-card::before {
+    content: '"';
+    position: absolute;
+    top: -10px;
+    left: 16px;
+    font-size: 6rem;
+    color: rgba(42, 157, 143, 0.07);
+    font-family: Georgia, serif;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .testimonial-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .testimonial-photo {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #81d3d0, #2a9d8f);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(42, 157, 143, 0.25);
+    border: 3px solid var(--gold);
+    text-shadow: 0 2px 4px rgba(0,0,0,0.15);
+    letter-spacing: -0.05em;
+  }
+
+  .testimonial-photo.color-1 { background: linear-gradient(135deg, #e8a0bf, #c06090); }
+  .testimonial-photo.color-2 { background: linear-gradient(135deg, #81d3d0, #2a9d8f); }
+  .testimonial-photo.color-3 { background: linear-gradient(135deg, #f0c27f, #c9a84c); }
+  .testimonial-photo.color-4 { background: linear-gradient(135deg, #a8d8ea, #4a90b8); }
+  .testimonial-photo.color-5 { background: linear-gradient(135deg, #c3aed6, #7b5ea7); }
+  .testimonial-photo.color-6 { background: linear-gradient(135deg, #f7c59f, #d4875e); }
+  .testimonial-photo.color-7 { background: linear-gradient(135deg, #b8e6c8, #4caf50); }
+
+  .testimonial-photo img {
+    width: 100%;
+    height: 115%;
+    object-fit: cover;
+    object-position: top center;
+  }
+
+  .testimonial-meta {
+    flex: 1;
+  }
+
+  .testimonial-name {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(1rem, 3vw, 1.15rem);
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 2px;
+  }
+
+  .testimonial-attr {
+    font-size: 0.82rem;
+    color: var(--text-light);
+  }
+
+  .testimonial-stars {
+    color: var(--gold);
+    font-size: 1rem;
+    margin-bottom: 4px;
+  }
+
+  .testimonial-quote {
+    font-size: clamp(1rem, 3vw, 1.1rem);
+    font-weight: 700;
+    color: var(--primary-deep);
+    margin-bottom: 10px;
+    font-family: 'Noto Serif JP', serif;
+    line-height: 1.55;
+  }
+
+  .testimonial-body {
+    font-size: clamp(0.88rem, 2.5vw, 0.95rem);
+    color: var(--text-mid);
+    line-height: 1.8;
+  }
+
+  .testimonial-result {
+    display: inline-block;
+    margin-top: 12px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 5px 14px;
+    border-radius: 50px;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.15);
+  }
+
+  .testimonial-disclaimer {
+    font-size: 0.72rem;
+    color: var(--text-light);
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(0,0,0,0.06);
+    line-height: 1.6;
+  }
+
+  /* ===========================
+     セクション6: スケジュール
+  =========================== */
+  #schedule {
+    background: #ffffff;
+  }
+
+  .schedule-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(0.95rem, 3vw, 1.2rem);
+    font-weight: 700;
+    color: var(--gold-dark);
+    text-align: center;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+
+  .schedule-main-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(1.3rem, 4.5vw, 1.9rem);
+    font-weight: 700;
+    color: var(--text-dark);
+    text-align: center;
+    margin-bottom: 36px;
+    line-height: 1.5;
+  }
+
+  .schedule-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .schedule-card {
+    background: rgba(255,255,255,0.95);
+    border-radius: var(--radius-md);
+    padding: 24px 28px;
+    box-shadow: var(--shadow-soft);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    border: 1px solid rgba(42, 157, 143, 0.15);
+    transition: transform 0.3s;
+  }
+
+  .schedule-card:hover {
+    transform: translateX(8px);
+  }
+
+  .schedule-day-num {
+    background: linear-gradient(135deg, var(--primary-deep), var(--primary-accent));
+    color: #fff;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-family: 'Noto Serif JP', serif;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(42, 157, 143, 0.35);
+  }
+
+  .schedule-day-num .day-label {
+    font-size: 0.65rem;
+    opacity: 0.9;
+  }
+
+  .schedule-day-num .day-n {
+    font-size: 1.4rem;
+    line-height: 1;
+  }
+
+  .schedule-info {
+    flex: 1;
+  }
+
+  .schedule-date {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(1.1rem, 3.5vw, 1.35rem);
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 4px;
+  }
+
+  .schedule-time {
+    font-size: 0.9rem;
+    color: var(--primary-deep);
+    font-weight: 700;
+  }
+
+  .schedule-meta {
+    background: rgba(255,255,255,0.9);
+    border: 2px solid rgba(201,168,76,0.3);
+    border-radius: var(--radius-md);
+    padding: 24px 28px;
+    margin-bottom: 24px;
+    text-align: center;
+  }
+
+  .schedule-meta-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .meta-label {
+    font-size: 0.78rem;
+    color: var(--text-light);
+    font-weight: 500;
+  }
+
+  .meta-value {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(0.95rem, 3vw, 1.15rem);
+    font-weight: 700;
+    color: var(--text-dark);
+  }
+
+  .price-box {
+    text-align: center;
+    padding: 28px;
+    background: linear-gradient(135deg, #e8f4f8, #d4eef4);
+    border-radius: var(--radius-lg);
+    border: 2px solid rgba(42, 157, 143, 0.2);
+    margin-top: 24px;
+  }
+
+  .price-original {
+    font-size: clamp(1.1rem, 3.5vw, 1.4rem);
+    color: var(--text-light);
+    text-decoration: line-through;
+    margin-bottom: 8px;
+  }
+
+  .price-arrow {
+    font-size: 1.5rem;
+    color: var(--primary-deep);
+    margin-bottom: 8px;
+  }
+
+  .price-now {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(2.5rem, 10vw, 4rem);
+    font-weight: 900;
+    color: #d32f2f;
+    line-height: 1;
+    text-shadow: 0 2px 8px rgba(211,47,47,0.2);
+  }
+
+  .price-now span {
+    font-size: 1.5rem;
+  }
+
+  .price-caution {
+    font-size: 0.82rem;
+    color: var(--text-light);
+    margin-top: 12px;
+    padding: 10px;
+    background: rgba(211,47,47,0.05);
+    border-radius: var(--radius-sm);
+  }
+
+  /* ===========================
+     セクション7: ターゲット
+  =========================== */
+  #target {
+    background: linear-gradient(180deg, #e8f4f8, #f0f9f8);
+  }
+
+  .target-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-bottom: 36px;
+  }
+
+  @media (min-width: 640px) {
+    .target-list {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .target-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: rgba(255,255,255,0.9);
+    border-radius: var(--radius-md);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-soft);
+    border-left: 4px solid var(--primary-deep);
+    font-size: clamp(0.9rem, 2.5vw, 1rem);
+    color: var(--text-dark);
+    font-weight: 500;
+    transition: transform 0.2s;
+  }
+
+  .target-item:hover {
+    transform: translateX(6px);
+  }
+
+  .target-icon {
+    color: var(--primary-deep);
+    font-size: 1.2rem;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .target-special {
+    text-align: center;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    color: #fff;
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(1rem, 3.5vw, 1.25rem);
+    font-weight: 700;
+    padding: 20px 28px;
+    border-radius: var(--radius-lg);
+    margin-bottom: 36px;
+    box-shadow: var(--shadow-card);
+    text-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    line-height: 1.7;
+  }
+
+  /* ===========================
+     セクション8: 講師プロフィール
+  =========================== */
+  #profile {
+    background: linear-gradient(180deg, #ffffff 0%, #fdf8ec 40%, #f5ebce 100%);
+  }
+
+  .profile-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    align-items: center;
+  }
+
+  .profile-photo-wrapper {
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  .profile-photo-img {
+    width: 100%;
+    max-width: 500px;
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+    margin: 0 auto;
+    display: block;
+  }
+
+  .profile-name-block {
+    text-align: center;
+  }
+
+  .profile-role {
+    font-size: 0.85rem;
+    color: var(--gold-dark);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    margin-bottom: 6px;
+  }
+
+  .profile-name-ja {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(1.5rem, 5vw, 2.2rem);
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 4px;
+  }
+
+  .profile-name-en {
+    font-size: clamp(0.85rem, 2.5vw, 1rem);
+    color: var(--text-light);
+    letter-spacing: 0.15em;
+  }
+
+  .profile-body {
+    background: rgba(255,255,255,0.92);
+    border-radius: var(--radius-lg);
+    padding: 32px 28px;
+    box-shadow: var(--shadow-soft);
+    width: 100%;
+  }
+
+  .profile-catch {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(1rem, 3.5vw, 1.25rem);
+    font-weight: 700;
+    color: var(--primary-deep);
+    margin-bottom: 20px;
+    line-height: 1.7;
+  }
+
+  .profile-text {
+    font-size: clamp(0.88rem, 2.5vw, 0.97rem);
+    color: var(--text-mid);
+    line-height: 1.9;
+  }
+
+  .profile-text p {
+    margin-bottom: 14px;
+  }
+
+  .profile-text p:last-child {
+    margin-bottom: 0;
+  }
+
+  .profile-achievement {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .achievement-badge {
+    background: linear-gradient(135deg, var(--primary-deep), var(--primary-accent));
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 8px 16px;
+    border-radius: 50px;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.15);
+  }
+
+  /* ===========================
+     セクション9: クロージング
+  =========================== */
+  #closing {
+    background: linear-gradient(180deg, #e8f4f8, #d4eef4);
+  }
+
+  .closing-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(1.6rem, 6vw, 2.5rem);
+    font-weight: 700;
+    color: var(--text-dark);
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .closing-intro {
+    font-size: clamp(0.95rem, 3vw, 1.1rem);
+    color: var(--text-mid);
+    text-align: center;
+    margin-bottom: 36px;
+    line-height: 1.9;
+  }
+
+  .closing-stars {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .closing-star-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: rgba(255,255,255,0.9);
+    border-radius: var(--radius-md);
+    padding: 20px 20px;
+    box-shadow: var(--shadow-soft);
+    border: 1px solid rgba(42, 157, 143, 0.12);
+  }
+
+  .star-icon {
+    font-size: 1.4rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .star-text {
+    font-size: clamp(0.88rem, 2.5vw, 1rem);
+    color: var(--text-dark);
+    line-height: 1.7;
+  }
+
+  .star-text .before {
+    color: var(--text-light);
+    text-decoration: line-through;
+    margin-right: 6px;
+  }
+
+  .star-text .after {
+    color: var(--primary-deep);
+    font-weight: 700;
+  }
+
+  .closing-quote {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .closing-quote blockquote {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(1.1rem, 4vw, 1.5rem);
+    font-weight: 700;
+    color: var(--text-dark);
+    line-height: 1.7;
+    padding: 28px 24px;
+    background: rgba(255,255,255,0.9);
+    border-radius: var(--radius-lg);
+    border-left: 5px solid var(--gold);
+    box-shadow: var(--shadow-card);
+    position: relative;
+  }
+
+  .closing-quote blockquote::before {
+    content: '"';
+    font-size: 4rem;
+    color: rgba(201,168,76,0.2);
+    position: absolute;
+    top: 0;
+    left: 12px;
+    font-family: Georgia, serif;
+    line-height: 1;
+  }
+
+  .closing-quote .quote-sub {
+    font-size: clamp(0.88rem, 2.5vw, 0.97rem);
+    color: var(--text-light);
+    margin-top: 14px;
+    font-style: italic;
+  }
+
+  /* ===========================
+     フッター
+  =========================== */
+  #footer {
+    background: #2a3a4a;
+    color: #ffffff;
+    padding: 48px 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .footer-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .footer-logo {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--gold-light);
+    margin-bottom: 8px;
+  }
+
+  .footer-company {
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 20px;
+  }
+
+  .footer-links {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .footer-links a {
+    color: rgba(255,255,255,0.6);
+    text-decoration: none;
+    font-size: 0.8rem;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover {
+    color: var(--gold-light);
+  }
+
+  .footer-copy {
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.4);
+  }
+
+  .footer-divider {
+    height: 1px;
+    background: rgba(255,255,255,0.1);
+    margin: 20px 0;
+  }
+
+  /* ===========================
+     画像ホバーエフェクト
+  =========================== */
+  .comparison-img-item img,
+  .benefit-visual img,
+  .profile-photo-wrapper img {
+    transition: transform 0.3s ease;
+  }
+
+  .comparison-img-item img:hover,
+  .benefit-visual img:hover {
+    transform: scale(1.02);
+  }
+
+  /* ===========================
+     レスポンシブ
+  =========================== */
+  @media (min-width: 640px) {
+    .testimonial-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .schedule-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .profile-inner {
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .profile-photo-wrapper {
+      margin: 0 auto;
+    }
+
+    .profile-name-block {
+      text-align: center;
+    }
+
+    .profile-content {
+      width: 100%;
+      max-width: 700px;
+    }
+
+    .schedule-meta-grid {
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .testimonial-list {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  /* スクロールトップボタン */
+  .scroll-top {
+    position: fixed;
+    bottom: 24px;
+    right: 20px;
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    font-size: 1.3rem;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(201,168,76,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.3s, transform 0.3s;
+    z-index: 100;
+  }
+
+  .scroll-top.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .scroll-top:hover {
+    transform: translateY(-3px);
+  }
+
+  /* ===========================
+     共感・問題提起セクション
+  =========================== */
+  #empathy {
+    background: #ffffff;
+  }
+
+  .empathy-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .empathy-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    background: rgba(255,255,255,0.95);
+    border-radius: var(--radius-md);
+    padding: 20px 24px;
+    box-shadow: var(--shadow-soft);
+    border-left: 4px solid #e74c3c;
+    font-size: clamp(0.9rem, 2.5vw, 1rem);
+    color: var(--text-dark);
+    line-height: 1.7;
+  }
+
+  .empathy-icon {
+    font-size: 1.5rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .empathy-item strong {
+    color: #c0392b;
+  }
+
+  .empathy-answer {
+    text-align: center;
+    background: linear-gradient(135deg, var(--primary-deep) 0%, var(--primary-accent) 100%);
+    border-radius: var(--radius-lg);
+    padding: 36px 28px;
+    color: #fff;
+    box-shadow: 0 8px 32px rgba(42, 157, 143, 0.35);
+  }
+
+  .empathy-answer-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(1.2rem, 4vw, 1.7rem);
+    font-weight: 700;
+    margin-bottom: 12px;
+    line-height: 1.5;
+  }
+
+  .empathy-answer-title .gold {
+    color: var(--gold-light);
+  }
+
+  .empathy-answer-sub {
+    font-size: clamp(0.88rem, 2.5vw, 1rem);
+    opacity: 0.95;
+    line-height: 1.7;
+  }
+
+  /* ===========================
+     FAQセクション
+  =========================== */
+  #faq {
+    background: #ffffff;
+  }
+
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .faq-item {
+    background: rgba(255,255,255,0.95);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-soft);
+    border: 1px solid rgba(42, 157, 143, 0.12);
+    overflow: hidden;
+  }
+
+  .faq-question {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 20px 24px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: clamp(0.9rem, 2.5vw, 1.05rem);
+    font-weight: 700;
+    color: var(--text-dark);
+    text-align: left;
+    gap: 16px;
+    line-height: 1.5;
+  }
+
+  .faq-question:hover {
+    background: rgba(42, 157, 143, 0.04);
+  }
+
+  .faq-toggle {
+    font-size: 1.5rem;
+    color: var(--primary-deep);
+    font-weight: 700;
+    flex-shrink: 0;
+    transition: transform 0.3s;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--primary-light);
+  }
+
+  .faq-item.open .faq-toggle {
+    transform: rotate(45deg);
+  }
+
+  .faq-answer {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease, padding 0.4s ease;
+    padding: 0 24px;
+  }
+
+  .faq-item.open .faq-answer {
+    max-height: 300px;
+    padding: 0 24px 20px;
+  }
+
+  .faq-answer p {
+    font-size: clamp(0.85rem, 2.5vw, 0.95rem);
+    color: var(--text-mid);
+    line-height: 1.8;
+  }
+
+  /* ===========================
+     スティッキーCTA
+  =========================== */
+  .sticky-cta {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(42, 58, 74, 0.97);
+    backdrop-filter: blur(10px);
+    padding: 12px 16px;
+    z-index: 999;
+    transform: translateY(100%);
+    transition: transform 0.4s ease;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
+  }
+
+  .sticky-cta.show {
+    transform: translateY(0);
+  }
+
+  .sticky-cta-inner {
+    max-width: 700px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .sticky-cta-text {
+    color: #fff;
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+
+  .sticky-cta-text strong {
+    color: var(--gold-light);
+  }
+
+  .sticky-cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 28px;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 50%, var(--gold) 100%);
+    color: #fff;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-decoration: none;
+    border-radius: 50px;
+    box-shadow: 0 4px 16px rgba(201, 168, 76, 0.5);
+    animation: btn-pulse 2.5s ease-in-out infinite;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    transition: transform 0.2s;
+  }
+
+  .sticky-cta-btn:hover {
+    transform: translateY(-2px);
+    animation: none;
+  }
+
+  /* ===========================
+     緊急性・カウントダウン
+  =========================== */
+  .urgency-area {
+    text-align: center;
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .countdown-timer {
+    background: linear-gradient(135deg, rgba(42, 157, 143, 0.08), rgba(232, 244, 248, 0.8));
+    border: 2px solid rgba(42, 157, 143, 0.2);
+    border-radius: var(--radius-md);
+    padding: 20px 24px;
+    margin-bottom: 12px;
+    display: inline-block;
+  }
+
+  .countdown-label {
+    font-size: 0.85rem;
+    color: var(--text-mid);
+    font-weight: 500;
+    display: block;
+    margin-bottom: 10px;
+  }
+
+  .countdown-digits {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+  }
+
+  .countdown-unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .cd-num {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(1.8rem, 6vw, 2.5rem);
+    font-weight: 900;
+    color: var(--primary-deep);
+    line-height: 1;
+    min-width: 48px;
+    background: #fff;
+    border-radius: 8px;
+    padding: 8px 4px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+
+  .cd-label {
+    font-size: 0.72rem;
+    color: var(--text-light);
+    margin-top: 4px;
+  }
+
+  .urgency-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #e74c3c, #c0392b);
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 8px 24px;
+    border-radius: 50px;
+    animation: badge-pulse 2s ease-in-out infinite;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+  }
+
+  @keyframes badge-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.4); }
+    50% { box-shadow: 0 0 0 10px rgba(231, 76, 60, 0); }
+  }
+
+  /* Adjust scroll-top position when sticky CTA is showing */
+  .sticky-cta.show ~ .scroll-top,
+  .scroll-top {
+    bottom: 80px;
+  }
+
+  /* Mobile sticky CTA adjustments */
+  @media (max-width: 480px) {
+    .sticky-cta-text {
+      display: none;
+    }
+
+    .sticky-cta-btn {
+      width: 100%;
+      justify-content: center;
+      padding: 14px 20px;
+    }
+  }
+
+  /* === UTAGE Override === */
+  #main.shadow,
+  #main {
+    max-width: 100% !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .fn-section, .fn-row, .fn-col,
+  .section-wrap, .fn-page, .fn-page-body {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  #tomitabi-lp {
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+</style>
+
+<!-- 光の粒子アニメーション -->
+<div class="particle-container" aria-hidden="true">
+  <div class="particle gold"></div>
+  <div class="particle teal"></div>
+  <div class="particle gold"></div>
+  <div class="particle teal"></div>
+  <div class="particle gold"></div>
+  <div class="particle teal"></div>
+</div>
+
+<!-- ============================================
+     セクション1: ヒーロー
+============================================ -->
+<section id="hero" aria-label="富旅特別講座">
+  <!-- プレヘッダーバー -->
+  <div class="hero-prehead">
+    ＼ 無料旅・開運・ノマドワークの3日間限定特別講座・完全無料 ／
+  </div>
+
+  <!-- FVエリア：背景画像＋テキストオーバーレイ -->
+  <!-- ※UTAGEアップロード後にURLを差し替えてください（hero-bg.png） -->
+  <div class="hero-fv-overlay">
+    <h1 class="hero-title-gold">富旅</h1>
+    <p class="hero-flight-text">飛行機に乗らなくてもマイルは貯まる</p>
+    <p class="hero-main-text">旅行費0円で家族と世界中を旅しながら<br>好きな場所で自由に働く<br>その方法を3日間で全公開</p>
+    <p class="hero-detail-text">クレジットカード決済に頼らない「無料マイル獲得術」×「九星気学の開運旅」×「旅を仕事にするノマドワーク」を<br>脳科学・量子力学の観点から体系的にお伝えします。</p>
+    <div class="hero-badges">
+      <span class="hero-badge">受講者満足度 <strong>98.2%</strong></span>
+      <span class="hero-badge">家族旅行を実現 <strong>87%</strong></span>
+      <span class="hero-badge">完全無料 <strong>¥0</strong></span>
+    </div>
+    <div class="hero-schedule">
+      <span class="hero-schedule-label">富旅3DAY特別講座</span>
+      <span class="hero-date-badge">3/23<small>Mon</small></span>
+      <span class="hero-date-badge">3/25<small>Wed</small></span>
+      <span class="hero-date-badge">3/27<small>Fri</small></span>
+    </div>
+  </div>
+
+
+  <!-- CTA 1回目 -->
+  <div class="hero-cta-area">
+    <div class="container">
+      <div class="urgency-area fade-in">
+        <div class="countdown-timer" data-target="2026-03-23T21:00:00+09:00">
+          <span class="countdown-label">講座開始まであと</span>
+          <div class="countdown-digits">
+            <div class="countdown-unit"><span class="cd-num" data-days>--</span><span class="cd-label">日</span></div>
+            <div class="countdown-unit"><span class="cd-num" data-hours>--</span><span class="cd-label">時間</span></div>
+            <div class="countdown-unit"><span class="cd-num" data-mins>--</span><span class="cd-label">分</span></div>
+            <div class="countdown-unit"><span class="cd-num" data-secs>--</span><span class="cd-label">秒</span></div>
+          </div>
+        </div>
+        <p class="urgency-badge">残席わずか - お早めにお申し込みください</p>
+      </div>
+      <div class="cta-block">
+        <!-- ※UTAGEフォームに差し替え -->
+        <!--
+        <form class="cta-form" action="#" method="post">
+          <input type="email" class="cta-input" placeholder="メールアドレスを入力" aria-label="メールアドレス" required>
+          <button type="submit" class="cta-btn">
+            <span class="icon">✈</span>
+            今すぐ無料で席を確保する
+          </button>
+        </form>
+        <p class="cta-note">30秒で登録完了 | 完全無料 | 個人情報は厳重に管理いたします</p>
+        -->
+        <!-- UTAGEフォームをここに配置 -->
+      </div>
+
+      <!-- 注意事項 -->
+      <div class="hero-notice">
+        <p class="hero-notice-title">⚠️ ご参加前に必ずご確認ください</p>
+        <ul>
+          <li>参加会場となる<strong>公式LINE</strong>まで必ずご参加ください！LINEに参加されないと特別講座に参加できません。</li>
+          <li>公式LINEが開かない場合はChromeやSafariなどのブラウザにリンクを貼り付けてから開き直して下さい。</li>
+          <li>マイルを無料でザクザク貯めるには<strong style="color:#d32f2f;">クレジットカードが必須</strong>となります。ご事情によりクレカが作成できない方には不向きの内容となっております。</li>
+          <li><strong style="color:#d32f2f;">海外在住の方は</strong>マイルをザクザク貯める手法が適用されにくい為今回の講座内容は<strong style="color:#d32f2f;">対象外</strong>となります。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ゴールドライン＋飛行機ディバイダー -->
+<div class="divider" aria-hidden="true"></div>
+
+<!-- ============================================
+     セクション1.5: 共感・問題提起
+============================================ -->
+<section id="empathy" class="section-wrap" aria-label="こんなお悩みありませんか">
+  <div class="container">
+    <h2 class="section-title fade-in">
+      こんな<span class="accent">お悩み</span>ありませんか？
+    </h2>
+
+    <div class="empathy-list">
+      <div class="empathy-item fade-in">
+        <span class="empathy-icon">😔</span>
+        <p>海外旅行に行きたいけど、家族で行くと<strong>費用が高すぎて諦めている</strong></p>
+      </div>
+      <div class="empathy-item fade-in">
+        <span class="empathy-icon">😔</span>
+        <p>毎日忙しくて<strong>自分のための時間も余裕もない</strong></p>
+      </div>
+      <div class="empathy-item fade-in">
+        <span class="empathy-icon">😔</span>
+        <p>現状を変えたいけど、<strong>何から始めればいいかわからない</strong></p>
+      </div>
+      <div class="empathy-item fade-in">
+        <span class="empathy-icon">😔</span>
+        <p>一人では続かない…<strong>三日坊主になるのが怖い</strong></p>
+      </div>
+      <div class="empathy-item fade-in">
+        <span class="empathy-icon">😔</span>
+        <p>場所や時間に縛られない<strong>自由な働き方に憧れるけど、私には無理かも…</strong></p>
+      </div>
+    </div>
+
+    <div class="empathy-answer fade-in">
+      <p class="empathy-answer-title">その悩み、<span class="gold">富旅</span>がすべて解決します！</p>
+      <p class="empathy-answer-sub">お金を使わずマイルを貯めて、開運旅をしながら<br>自由なノマドワークを実現する方法をお伝えします。</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider" aria-hidden="true"></div>
+
+<!-- ============================================
+     セクション2: ベネフィット
+============================================ -->
+<section id="benefit" class="section-wrap" aria-label="富旅で得られること">
+  <div class="container">
+    <h2 class="benefit-headline fade-in">
+      無料で!! マイルをザクザク貯めて<br>
+      開運旅をお仕事にしちゃう!!
+    </h2>
+
+    <!-- ※UTAGEアップロード後にURLを差し替えてください（travel-balloon.png） -->
+    <div class="benefit-visual fade-in" style="text-align:center; margin: 0 auto 40px;">
+      <img src="https://raw.githubusercontent.com/kadowakiyoko-bot/tomitabi-assets/main/travel-balloon.jpg" alt="マイルで無料で旅ができる！自由自在のライフスタイルを実現" style="width:100%; max-width:700px; border-radius:16px; box-shadow: 0 8px 32px rgba(0,0,0,0.1);">
+    </div>
+
+    <ul class="benefit-list">
+      <li class="benefit-item fade-in">
+        <span class="benefit-icon">👑</span>
+        <p class="benefit-text">
+          <strong>運をコントロールできるようになり、</strong>無料旅を楽しみながら富の引き寄せ体質になる事ができる！
+        </p>
+      </li>
+      <li class="benefit-item fade-in">
+        <span class="benefit-icon">👑</span>
+        <p class="benefit-text">
+          今までとは全く違う、精神的に豊かで余裕のある自分になる事で、驚くほど<strong>人にも時間にも恵まれて、ときめく人生にガラッと変わる！</strong>
+        </p>
+      </li>
+      <li class="benefit-item fade-in">
+        <span class="benefit-icon">👑</span>
+        <p class="benefit-text">
+          「<strong>たった3ヶ月で100万マイルを貯めた方法</strong>」がわかり、お買い物せずにザクザクとマイルを貯めて、今まで味わった事のない優雅でワクワクする気分を何度でも体験できるようになる！
+        </p>
+      </li>
+      <li class="benefit-item fade-in">
+        <span class="benefit-icon">👑</span>
+        <p class="benefit-text">
+          運をコントロールできる<strong>本当の原理原則を知る</strong>事ができ、自分の天命使命を知る事ができる！
+        </p>
+      </li>
+      <li class="benefit-item fade-in">
+        <span class="benefit-icon">👑</span>
+        <p class="benefit-text">
+          <strong>好きな時に好きな場所へいつでも行けるようになり、</strong>旅先で仕事ができるようになる！
+        </p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<div class="divider" aria-hidden="true"></div>
+
+<!-- ============================================
+     セクション3: オファー展開
+============================================ -->
+<section id="offer" class="section-wrap" aria-label="特別オファー">
+  <div class="container">
+    <h2 class="section-title fade-in">
+      本気で自分の人生を変えたい<span class="accent">アナタ</span>に<br>
+      有料でお伝えしている開運無料旅講座に<br>
+      <span class="gold">特別ご招待！！</span>
+    </h2>
+
+    <p class="offer-lead fade-in">
+      お金を使わず飛行機にも乗らずにマイルを貯めて<br>
+      <span class="accent">無料で旅して運気を掴み</span>、さらに旅を<span class="gold">「お仕事」</span>にして<br>
+      自由自在なライフスタイルを手に入れる！！
+    </p>
+
+    <div class="offer-box fade-in">
+      <p class="offer-box-title">✨ 実はほとんどの人が運をコントロールできる力を持っています</p>
+      <!-- ※UTAGEアップロード後にURLを差し替えてください（fortune-control.png） -->
+      <img src="https://raw.githubusercontent.com/kadowakiyoko-bot/tomitabi-assets/main/fortune-control.jpg" alt="運 - 理想通りの運命の相手に出逢う、時間、天命使命、自分に適したお仕事やミッションに出会うことが出来る" style="width:100%; max-width:700px; margin:24px auto; display:block; border-radius:12px;">
+    </div>
+
+    <!-- 実績 -->
+    <div class="offer-stat fade-in">
+      <p class="offer-stat-num">10,000人以上</p>
+      <p class="offer-stat-label">参加実績 ── 延べ10,000人を超える方が学んでいます</p>
+    </div>
+
+    <!-- ※UTAGEアップロード後にURLを差し替えてください（travel-resort.png） -->
+    <div class="fade-in" style="text-align:center; margin: 32px auto;">
+      <img src="https://raw.githubusercontent.com/kadowakiyoko-bot/tomitabi-assets/main/travel-resort.jpg" alt="旅を仕事に出来る！ビジネス・お金の引き寄せ" style="width:100%; max-width:700px; border-radius:16px; box-shadow: 0 8px 32px rgba(0,0,0,0.1);">
+    </div>
+
+    <!-- CTA 2回目 -->
+    <div class="cta-block fade-in">
+      <!-- ※UTAGEフォームに差し替え -->
+      <!--
+      <form class="cta-form" action="#" method="post">
+        <input
+          type="email"
+          class="cta-input"
+          placeholder="メールアドレスを入力"
+          aria-label="メールアドレス"
+          required
+        >
+        <button type="submit" class="cta-btn">
+          <span class="icon">✈</span>
+          今すぐ無料で席を確保する
+        </button>
+      </form>
+      <p class="cta-note">30秒で登録完了 | 完全無料 | 個人情報は厳重に管理いたします</p>
+      -->
+      <!-- UTAGEフォームをここに配置 -->
+    </div>
+  </div>
+</section>
+
+<div class="divider" aria-hidden="true"></div>
+
+<!-- ============================================
+     セクション4: 旅費比較（画像ベース）
+============================================ -->
+<section id="comparison" class="section-wrap" aria-label="旅費比較">
+  <div class="container">
+    <h2 class="section-title fade-in">
+      無料で貯めたマイルで<br><span class="accent">世界を富旅</span>
+    </h2>
+
+    <div class="comparison-images">
+      <!-- ※UTAGEアップロード後にURLを差し替えてください（compare-korea.png） -->
+      <div class="comparison-img-item fade-in">
+        <img src="https://raw.githubusercontent.com/kadowakiyoko-bot/tomitabi-assets/main/compare-korea.jpg" alt="韓国2泊3日 通常24万円がマイルで0円" style="width:100%; border-radius:16px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+      </div>
+      <!-- ※UTAGEアップロード後にURLを差し替えてください（compare-chiangmai.png） -->
+      <div class="comparison-img-item fade-in">
+        <img src="https://raw.githubusercontent.com/kadowakiyoko-bot/tomitabi-assets/main/compare-chiangmai.jpg" alt="チェンマイ2泊3日 通常28万円がマイルで0円" style="width:100%; border-radius:16px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+      </div>
+      <!-- ※UTAGEアップロード後にURLを差し替えてください（compare-europe.png） -->
+      <div class="comparison-img-item fade-in">
+        <img src="https://raw.githubusercontent.com/kadowakiyoko-bot/tomitabi-assets/main/compare-europe.jpg" alt="ヨーロッパファーストクラス 通常230万円がマイルで0円" style="width:100%; border-radius:16px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+      </div>
+    </div>
+
+    <p class="comparison-closing fade-in">
+      ✈ こんな旅、あなたにも叶います ✈
+    </p>
+  </div>
+</section>
+
+<div class="divider" aria-hidden="true"></div>
+
+<!-- ============================================
+     セクション5: お客様の声
+============================================ -->
+<section id="testimonials" class="section-wrap" aria-label="体験者の声">
+  <div class="container">
+    <h2 class="section-title fade-in">
+      富旅・開運旅、<span class="accent">体験者のお声</span>
+    </h2>
+
+    <div class="testimonial-list">
+
+      <!-- 1. 美千代さん -->
+      <article class="testimonial-card fade-in">
+        <div class="testimonial-header">
+          <!-- ※UTAGEアップロード後にURLを差し替えてください（avatar-01.png） -->
+          <div class="testimonial-photo color-1" aria-hidden="true"><img src="https://raw.githubusercontent.com/kadowakiyoko-bot/tomitabi-assets/main/avatar-01.jpg" alt="美千代さん"></div>
+          <div class="testimonial-meta">
+            <div class="testimonial-stars">★★★★★</div>
+            <p class="testimonial-name">美千代さん（50代）</p>
+            <p class="testimonial-attr">福岡県</p>
+          </div>
+        </div>
+        <p class="testimonial-quote">「マイルでラグジュアリーホテルへの宿泊ができるなんて知らなかった！」</p>
+        <p class="testimonial-body">ビジネスホテルしか泊まった事がなかったのに、マイルを使って一泊数万円のラグジュアリーホテルに泊まれるようになりました！自分へのご褒美旅が変わりました。</p>
+        <span class="testimonial-result">✈ ビジネスホテル → 一泊数万円のラグジュアリーホテルへ</span>
+        <p class="testimonial-disclaimer">※こちらで示された表現は個人の感想であり、再現性には個人差があり、必ずしも利益や効果を保証したものではございません。</p>
+      </article>
+
+      <!-- 2. カズコさん -->
+      <article class="testimonial-card fade-in">
+        <div class="testimonial-header">
+          <!-- ※UTAGEアップロード後にURLを差し替えてください（avatar-02.png） -->
+          <div class="testimonial-photo color-2" aria-hidden="true"><img src="https://raw.githubusercontent.com/kadowakiyoko-bot/tomitabi-assets/main/avatar-02.jpg" alt="カズコさん"></div>
+          <div class="testimonial-meta">
+            <div class="testimonial-stars">★★★★★</div>
+            <p class="testimonial-name">カズコさん（40代）</p>
+            <p class="testimonial-attr">横浜市</p>
+          </div>
+        </div>
+        <p class="testimonial-quote">「方位を気にするようになって、なぜか棚ぼたなお金が入ってくるように！」</p>
+        <p class="testimonial-body">旅行の方位を意識するようになってから不思議と数百円〜数万円が突然入ってくるようになりました。偶然ではないと感じています！</p>
+        <span class="testimonial-result">✈ 数百円〜数万円が不思議と入るように</span>
+        <p class="testimonial-disclaimer">※こちらで示された表現は個人の感想であり、再現性には個人差があり、必ずしも利益や効果を保証したものではございません。</p>
+      </article>
+
+      <!-- 3. 美香子さん -->
+      <article class="testimonial-card fade-in">
+        <div class="testimonial-header">
+          <!-- ※UTAGEアップロード後にURLを差し替えてください（avatar-03.png） -->
+          <div class="testimonial-photo color-3" aria-hidden="true"><img src="https://raw.githubusercontent.com/kadowakiyoko-bot/tomitabi-assets/main/avatar-03.jpg" alt="美香子さん"></div>
+          <div class="testimonial-meta">
+            <div class="testimonial-stars">★★★★★</div>
+            <p class="testimonial-name">美香子さん（40代）</p>
+            <p class="testimonial-attr">山梨県</p>
+          </div>
+        </div>
+        <p class="testimonial-quote">「家族4人！無料でハワイへ！！」</p>
+        <p class="testimonial-body">まさか家族全員でハワイに行けるとは思っていませんでした。飛行機もホテルもすべて無料。子どもたちの笑顔が最高の思い出です！</p>
+        <span class="testimonial-result">✈ 家族4人 飛行機もホテルも無料でハワイへ！</span>
+        <p class="testimonial-disclaimer">※こちらで示された表現は個人の感想であり、再現性には個人差があり、必ずしも利益や効果を保証したものではございません。</p>
+      </article>
+
+      <!-- 4. 美穂子さん -->
+      <article class="testimonial-card fade-in">
+        <div class="testimonial-header">
+          <!-- ※UTAGEアップロード後にURLを差し替えてください（avatar-04.png） -->
+          <div class="testimonial-photo color-4" aria-hidden="true"><img src="https://raw.githubusercontent.com/kadowakiyoko-bot/tomitabi-assets/main/avatar-04.jpg" alt="美穂子さん"></div>
+          <div class="testimonial-meta">
+            <div class="testimonial-stars">★★★★★</div>
+            <p class="testimonial-name">美穂子さん（50代）</p>
+            <p class="testimonial-attr">東京都</p>
+          </div>
+        </div>
+        <p class="testimonial-quote">「生活も意識も180度現実が変わりました！」</p>
+        <p class="testimonial-body">毎月30,000マイルが貯まるようになり、旅行するたびに意識が変わって気がついたら生活の質が180度変わっていました。本当に感謝しています。</p>
+        <span class="testimonial-result">✈ 毎月30,000マイル獲得 意識と現実が変化</span>
+        <p class="testimonial-disclaimer">※こちらで示された表現は個人の感想であり、再現性には個人差があり、必ずしも利益や効果を保証したものではございません。</p>
+      </article>
+
+      <!-- 5. 森下ゆかりさん -->
+      <article class="testimonial-card fade-in">
+        <div class="testimonial-header">
+          <!-- ※UTAGEアップロード後にURLを差し替えてください（avatar-05.png） -->
+          <div class="testimonial-photo color-5" aria-hidden="true"><img src="https://raw.githubusercontent.com/kadowakiyoko-bot/tomitabi-assets/main/avatar-05.jpg" alt="ゆかりさん"></div>
+          <div class="testimonial-meta">
+            <div class="testimonial-stars">★★★★★</div>
+            <p class="testimonial-name">森下ゆかりさん（50代）</p>
+            <p class="testimonial-attr">北海道</p>
+          </div>
+        </div>
+        <p class="testimonial-quote">「海外カフェでノマドなんて"夢のまた夢"だと思っていました」</p>
+        <p class="testimonial-body">まさか自分が月1回海外のカフェで仕事をするようになるとは想像もしていませんでした。夢が現実になった今、もっと多くの方に知ってほしいです！</p>
+        <span class="testimonial-result">✈ 月1回 海外カフェワーク実現</span>
+        <p class="testimonial-disclaimer">※こちらで示された表現は個人の感想であり、再現性には個人差があり、必ずしも利益や効果を保証したものではございません。</p>
+      </article>
+
+      <!-- 6. 赤松のりこさん -->
+      <article class="testimonial-card fade-in">
+        <div class="testimonial-header">
+          <!-- ※UTAGEアップロード後にURLを差し替えてください（avatar-06.png） -->
+          <div class="testimonial-photo color-6" aria-hidden="true"><img src="https://raw.githubusercontent.com/kadowakiyoko-bot/tomitabi-assets/main/avatar-06.jpg" alt="のりこさん"></div>
+          <div class="testimonial-meta">
+            <div class="testimonial-stars">★★★★★</div>
+            <p class="testimonial-name">赤松のりこさん（40代）</p>
+            <p class="testimonial-attr">愛知県</p>
+          </div>
+        </div>
+        <p class="testimonial-quote">「介護と仕事の両立で疲れ切っていた私に"自由時間"ができました」</p>
+        <p class="testimonial-body">介護と仕事の板挟みで消耗していましたが、週1回の温泉ノマド旅で自分を取り戻せるようになりました。旅が自分のリセット時間になっています。</p>
+        <span class="testimonial-result">✈ 週1回 温泉ノマド旅で自由時間確保</span>
+        <p class="testimonial-disclaimer">※こちらで示された表現は個人の感想であり、再現性には個人差があり、必ずしも利益や効果を保証したものではございません。</p>
+      </article>
+
+      <!-- 7. 藤原あかねさん -->
+      <article class="testimonial-card fade-in">
+        <div class="testimonial-header">
+          <!-- ※UTAGEアップロード後にURLを差し替えてください（avatar-07.png） -->
+          <div class="testimonial-photo color-7" aria-hidden="true"><img src="https://raw.githubusercontent.com/kadowakiyoko-bot/tomitabi-assets/main/avatar-07.jpg" alt="あかねさん"></div>
+          <div class="testimonial-meta">
+            <div class="testimonial-stars">★★★★★</div>
+            <p class="testimonial-name">藤原あかねさん（40代）</p>
+            <p class="testimonial-attr">福岡県</p>
+          </div>
+        </div>
+        <p class="testimonial-quote">「子どもと一緒に"無料ノマド旅"。ママでも自由に働けるって最高！」</p>
+        <p class="testimonial-body">子育て中で自由な時間がないと諦めていましたが、沖縄への無料家族旅行を実現！旅先でもお仕事ができて、子どもとの最高の思い出も作れています。</p>
+        <span class="testimonial-result">✈ 沖縄 無料家族旅行 ノマドワーク実現</span>
+        <p class="testimonial-disclaimer">※こちらで示された表現は個人の感想であり、再現性には個人差があり、必ずしも利益や効果を保証したものではございません。</p>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider" aria-hidden="true"></div>
+
+<!-- ============================================
+     セクション6: スケジュール
+============================================ -->
+<section id="schedule" class="section-wrap" aria-label="開催スケジュール">
+  <div class="container">
+    <!-- ※UTAGEアップロード後にURLを差し替えてください（schedule-detail.png） -->
+    <div class="fade-in" style="text-align:center;">
+      <img src="https://raw.githubusercontent.com/kadowakiyoko-bot/tomitabi-assets/main/schedule-detail.jpg" alt="Schedule 3DAY富旅講座 Day1:3/23(月)21:00〜 Day2:3/25(水)21:00〜 Day3:3/27(金)21:00〜 会場:オンラインZOOM 受講費38000円→0円" style="width:100%; max-width:700px; margin:0 auto;">
+    </div>
+  </div>
+</section>
+
+<div class="divider" aria-hidden="true"></div>
+
+<!-- ============================================
+     セクション7: ターゲット
+============================================ -->
+<section id="target" class="section-wrap" aria-label="こんな方にお勧め">
+  <div class="container">
+    <h2 class="section-title fade-in">
+      富旅講座は、<br>
+      <span class="accent">こんな方にお勧めです。</span>
+    </h2>
+
+    <!-- ※UTAGEアップロード後にURLを差し替えてください（fortune-control.png） -->
+    <div class="fade-in" style="text-align:center; margin: 0 auto 40px; display:flex; justify-content:center;">
+      <img src="https://raw.githubusercontent.com/kadowakiyoko-bot/tomitabi-assets/main/fortune-control.jpg" alt="運をコントロール" style="max-width:600px; width:100%;">
+    </div>
+
+    <ul class="target-list">
+      <li class="target-item fade-in">
+        <span class="target-icon">✈</span>
+        <span>願いを叶える方法を知りたい！</span>
+      </li>
+      <li class="target-item fade-in">
+        <span class="target-icon">✈</span>
+        <span>無料旅・お得旅の方法を知りたい！</span>
+      </li>
+      <li class="target-item fade-in">
+        <span class="target-icon">✈</span>
+        <span>自分の天命使命について知りたい</span>
+      </li>
+      <li class="target-item fade-in">
+        <span class="target-icon">✈</span>
+        <span>人生が大好転する原理原則を知りたい！</span>
+      </li>
+      <li class="target-item fade-in">
+        <span class="target-icon">✈</span>
+        <span>旅を楽しみながら富の引き寄せ体質になりたい方</span>
+      </li>
+      <li class="target-item fade-in">
+        <span class="target-icon">✈</span>
+        <span>人生大逆転したい方</span>
+      </li>
+      <li class="target-item fade-in">
+        <span class="target-icon">✈</span>
+        <span>まやきょうこのように好きな時に好きな場所へ行けるようになりたい方</span>
+      </li>
+      <li class="target-item fade-in">
+        <span class="target-icon">✈</span>
+        <span>わくわくしながら開運もして自由自在になりたい方</span>
+      </li>
+    </ul>
+
+    <div class="target-special fade-in">
+      通常38,000円の講座を<br>
+      今回のみ期間限定で特別ご招待！
+    </div>
+
+    <!-- CTA 3回目 -->
+    <div class="cta-block fade-in">
+      <!-- ※UTAGEフォームに差し替え -->
+      <!--
+      <form class="cta-form" action="#" method="post">
+        <input
+          type="email"
+          class="cta-input"
+          placeholder="メールアドレスを入力"
+          aria-label="メールアドレス"
+          required
+        >
+        <button type="submit" class="cta-btn">
+          <span class="icon">✈</span>
+          今すぐ無料で席を確保する
+        </button>
+      </form>
+      <p class="cta-note">30秒で登録完了 | 完全無料 | 個人情報は厳重に管理いたします</p>
+      -->
+      <!-- UTAGEフォームをここに配置 -->
+    </div>
+  </div>
+</section>
+
+<div class="divider" aria-hidden="true"></div>
+
+<!-- ============================================
+     セクション8: 講師プロフィール
+============================================ -->
+<section id="profile" class="section-wrap" aria-label="講師プロフィール">
+  <div class="container">
+    <h2 class="section-title fade-in">
+      講師プロフィール<br>
+      <span class="accent">開運マイルマスター</span>
+    </h2>
+
+    <div class="profile-inner">
+      <!-- ※UTAGEアップロード後にURLを差し替えてください（profile-red.jpg） -->
+      <div class="profile-photo-wrapper fade-in">
+        <img src="https://raw.githubusercontent.com/kadowakiyoko-bot/tomitabi-assets/main/profile-red.jpg" alt="まやきょうこ - 開運マイルマスター" class="profile-photo-img">
+      </div>
+
+      <div class="profile-content">
+        <div class="profile-name-block fade-in">
+          <p class="profile-role">開運マイルマスター</p>
+          <h3 class="profile-name-ja">まやきょうこ</h3>
+          <p class="profile-name-en">MAYA KYOKO</p>
+        </div>
+
+        <div class="profile-body fade-in">
+          <p class="profile-catch">
+            運をコントロール！無料でザクザクマイルを貯めて<br>
+            開運旅で人生大逆転！！<br>
+            開運マイルマスターのまやきょうこです♡
+          </p>
+          <div class="profile-text">
+            <p>1974年青森県生まれ。7人家族の長女として育ちました。</p>
+            <p>19歳で結婚。ギャンブル好きの夫との生活で月200万円の負債を抱え、14年間の苦労を経験。離婚後もファンキー＆ヤンキーな息子たちに囲まれながら、人生を模索し続けました。</p>
+            <p>沖縄の霊媒師との出会い、タイ古式マッサージの習得、そして海外でのさまざまな経験を経て、ついに人生が好転！</p>
+            <p>マイルを活用した旅の技術を磨き、<strong>たった3ヶ月で100万マイル</strong>、<strong>1年で300万マイル</strong>を達成。今では好きな時に好きな場所へ、ファーストクラスでも無料で旅する生活を実現しています。</p>
+            <p>その経験と知識を伝えるべく、<strong>延べ10,000人以上</strong>に「開運マイル旅」の指導を行っています。</p>
+          </div>
+          <div class="profile-achievement">
+            <span class="achievement-badge">3ヶ月で100万マイル達成</span>
+            <span class="achievement-badge">1年で300万マイル達成</span>
+            <span class="achievement-badge">延べ10,000人以上指導</span>
+            <span class="achievement-badge">ファーストクラス無料旅行</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider" aria-hidden="true"></div>
+
+<!-- ============================================
+     セクション8.5: よくある質問
+============================================ -->
+<section id="faq" class="section-wrap" aria-label="よくある質問">
+  <div class="container">
+    <h2 class="section-title fade-in">
+      よくある<span class="accent">ご質問</span>
+    </h2>
+
+    <div class="faq-list">
+      <div class="faq-item fade-in">
+        <button class="faq-question" type="button" aria-expanded="false">
+          <span>本当に無料ですか？後から料金が発生しませんか？</span>
+          <span class="faq-toggle">+</span>
+        </button>
+        <div class="faq-answer">
+          <p>はい、3DAY富旅特別講座は完全無料です。通常38,000円の講座を今回限り特別にご招待しています。講座内で無理な勧誘等は一切ございませんのでご安心ください。</p>
+        </div>
+      </div>
+
+      <div class="faq-item fade-in">
+        <button class="faq-question" type="button" aria-expanded="false">
+          <span>初心者でも大丈夫ですか？</span>
+          <span class="faq-toggle">+</span>
+        </button>
+        <div class="faq-answer">
+          <p>もちろんです！受講生の多くがマイルや九星気学の完全初心者からスタートしています。手順書・動画レッスン・専属講師のサポートがあるので、一人で迷うことはありません。</p>
+        </div>
+      </div>
+
+      <div class="faq-item fade-in">
+        <button class="faq-question" type="button" aria-expanded="false">
+          <span>当日参加できない日があっても大丈夫ですか？</span>
+          <span class="faq-toggle">+</span>
+        </button>
+        <div class="faq-answer">
+          <p>アーカイブ配信はございません。リアルタイムでご参加いただける方のみお申し込みください。3日間すべてご参加いただくことで最大の効果が得られます。</p>
+        </div>
+      </div>
+
+      <div class="faq-item fade-in">
+        <button class="faq-question" type="button" aria-expanded="false">
+          <span>マイルって飛行機に乗らないと貯まらないのでは？</span>
+          <span class="faq-toggle">+</span>
+        </button>
+        <div class="faq-answer">
+          <p>いいえ！飛行機に乗らず、お買い物もせずにマイルを貯める方法があります。講師のまやきょうこはこの方法でたった3ヶ月で100万マイルを達成しました。その具体的な方法を講座でお伝えします。</p>
+        </div>
+      </div>
+
+      <div class="faq-item fade-in">
+        <button class="faq-question" type="button" aria-expanded="false">
+          <span>九星気学って怪しくないですか？</span>
+          <span class="faq-toggle">+</span>
+        </button>
+        <div class="faq-answer">
+          <p>九星気学は約4,000年以上の歴史を持つ東洋の統計学です。占いではなく、方位や時期を活用した学問的アプローチで、多くの経営者も取り入れています。脳科学・量子力学と組み合わせた科学的な視点でお伝えしますのでご安心ください。</p>
+        </div>
+      </div>
+
+      <div class="faq-item fade-in">
+        <button class="faq-question" type="button" aria-expanded="false">
+          <span>パソコンが苦手でも大丈夫ですか？</span>
+          <span class="faq-toggle">+</span>
+        </button>
+        <div class="faq-answer">
+          <p>スマートフォンがあればご参加いただけます。ZOOMの使い方も事前にサポートいたしますのでご安心ください。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider" aria-hidden="true"></div>
+
+<!-- ============================================
+     セクション9: クロージング
+============================================ -->
+<section id="closing" class="section-wrap" aria-label="最後に">
+  <div class="container">
+    <h2 class="closing-title fade-in">最後に…</h2>
+
+    <p class="closing-intro fade-in">
+      自分の人生が理想通りになる<br>
+      イメージしたことありますか？
+    </p>
+
+    <div class="closing-stars">
+      <div class="closing-star-item fade-in">
+        <span class="star-icon">★</span>
+        <p class="star-text">
+          <span class="before">旅行に自由に行けない</span>
+          <span>→</span>
+          <span class="after">毎月海外旅行に無料で！</span>
+        </p>
+      </div>
+      <div class="closing-star-item fade-in">
+        <span class="star-icon">★</span>
+        <p class="star-text">
+          <span class="before">手取り12万円のシングルマザー</span>
+          <span>→</span>
+          <span class="after">最高月商4,000万円！</span>
+        </p>
+      </div>
+      <div class="closing-star-item fade-in">
+        <span class="star-icon">★</span>
+        <p class="star-text">
+          <span class="after">信頼できる仲間やメンターに恵まれる</span>
+        </p>
+      </div>
+      <div class="closing-star-item fade-in">
+        <span class="star-icon">★</span>
+        <p class="star-text">
+          <span class="after">理想のパートナーに出逢い愛される関係</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="closing-quote fade-in">
+      <blockquote>
+        運はコントロールできる。<br>
+        ラッキーはマネジメントできるのです。
+      </blockquote>
+      <p class="quote-sub">誰にでもできるけど、学校では習わない知識</p>
+    </div>
+
+    <!-- ※UTAGEアップロード後にURLを差し替えてください（line-richmenu.png） -->
+    <div class="fade-in" style="text-align:center; margin: 40px auto;">
+      <img src="https://raw.githubusercontent.com/kadowakiyoko-bot/tomitabi-assets/main/line-richmenu.jpg" alt="富旅3DAY特別講座 3/23 3/25 3/27" style="width:100%; max-width:800px;">
+    </div>
+
+    <!-- CTA 4回目（最終） -->
+    <div class="cta-block fade-in">
+      <!-- ※UTAGEフォームに差し替え -->
+      <!--
+      <form class="cta-form" action="#" method="post">
+        <input
+          type="email"
+          class="cta-input"
+          placeholder="メールアドレスを入力"
+          aria-label="メールアドレス"
+          required
+        >
+        <button type="submit" class="cta-btn">
+          <span class="icon">✈</span>
+          今すぐ無料で席を確保する
+        </button>
+      </form>
+      <p class="cta-note">30秒で登録完了 | 完全無料 | 個人情報は厳重に管理いたします</p>
+      -->
+      <!-- UTAGEフォームをここに配置 -->
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     フッター
+============================================ -->
+<footer id="footer" aria-label="フッター">
+  <div class="footer-inner">
+    <p class="footer-logo">富旅（とみたび）</p>
+    <p class="footer-company">合同会社 十八番_Ohaco</p>
+
+    <div class="footer-divider"></div>
+
+    <nav class="footer-links" aria-label="フッターナビゲーション">
+      <a href="#">プライバシーポリシー</a>
+      <a href="#">特定商取引法に基づく表記</a>
+      <a href="#">会社概要</a>
+    </nav>
+
+    <p class="footer-copy">Copyright (C) 2026 富旅（とみたび）All Rights Reserved.</p>
+  </div>
+</footer>
+
+<!-- スクロールトップボタン -->
+<button
+  class="scroll-top"
+  id="scrollTop"
+  aria-label="ページトップへ戻る"
+  type="button"
+>▲</button>
+
+<!-- スティッキーCTA -->
+<div class="sticky-cta" id="stickyCta">
+  <div class="sticky-cta-inner">
+    <span class="sticky-cta-text">3DAY富旅講座 <strong>完全無料</strong></span>
+    <a href="#hero" class="sticky-cta-btn">今すぐ無料で席を確保する</a>
+  </div>
+</div>
+
+<script>
+  // ===========================
+  // スクロールフェードイン (IntersectionObserver)
+  // ===========================
+  (function() {
+    var observer = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.12,
+      rootMargin: '0px 0px -40px 0px'
+    });
+
+    document.querySelectorAll('.fade-in').forEach(function(el) {
+      observer.observe(el);
+    });
+  })();
+
+  // ===========================
+  // スクロールトップボタン
+  // ===========================
+  (function() {
+    var btn = document.getElementById('scrollTop');
+
+    window.addEventListener('scroll', function() {
+      if (window.scrollY > 400) {
+        btn.classList.add('show');
+      } else {
+        btn.classList.remove('show');
+      }
+    }, { passive: true });
+
+    btn.addEventListener('click', function() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  })();
+
+  // ===========================
+  // FAQ アコーディオン
+  // ===========================
+  (function() {
+    document.querySelectorAll('.faq-question').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var item = btn.parentElement;
+        var isOpen = item.classList.contains('open');
+        // Close all
+        document.querySelectorAll('.faq-item').forEach(function(fi) {
+          fi.classList.remove('open');
+          fi.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
+        });
+        // Open clicked if it was closed
+        if (!isOpen) {
+          item.classList.add('open');
+          btn.setAttribute('aria-expanded', 'true');
+        }
+      });
+    });
+  })();
+
+  // ===========================
+  // カウントダウンタイマー
+  // ===========================
+  (function() {
+    var timers = document.querySelectorAll('.countdown-timer');
+    if (!timers.length) return;
+
+    function updateTimers() {
+      timers.forEach(function(timer) {
+        var target = new Date(timer.getAttribute('data-target')).getTime();
+        var now = Date.now();
+        var diff = target - now;
+
+        if (diff <= 0) {
+          timer.querySelector('[data-days]').textContent = '0';
+          timer.querySelector('[data-hours]').textContent = '0';
+          timer.querySelector('[data-mins]').textContent = '0';
+          timer.querySelector('[data-secs]').textContent = '0';
+          return;
+        }
+
+        var days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        var hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        var mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        var secs = Math.floor((diff % (1000 * 60)) / 1000);
+
+        timer.querySelector('[data-days]').textContent = days;
+        timer.querySelector('[data-hours]').textContent = hours;
+        timer.querySelector('[data-mins]').textContent = mins;
+        timer.querySelector('[data-secs]').textContent = secs;
+      });
+    }
+
+    updateTimers();
+    setInterval(updateTimers, 1000);
+  })();
+
+  // ===========================
+  // スティッキーCTA
+  // ===========================
+  (function() {
+    var sticky = document.getElementById('stickyCta');
+    var hero = document.getElementById('hero');
+    if (!sticky || !hero) return;
+
+    window.addEventListener('scroll', function() {
+      var heroBottom = hero.getBoundingClientRect().bottom;
+      if (heroBottom < 0) {
+        sticky.classList.add('show');
+      } else {
+        sticky.classList.remove('show');
+      }
+    }, { passive: true });
+  })();
+</script>
